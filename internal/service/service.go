@@ -22,12 +22,11 @@ var (
 )
 
 type Service struct {
-	repo  *repository.Repository
-	cache *monthlyCache
+	repo *repository.Repository
 }
 
 func NewService(repo *repository.Repository) *Service {
-	return &Service{repo: repo, cache: newMonthlyCache()}
+	return &Service{repo: repo}
 }
 
 func (s *Service) Create(ctx context.Context, input model.CreateTransactionInput) (model.Transaction, error) {
@@ -84,23 +83,17 @@ func (s *Service) MonthlySummary(ctx context.Context, month string) (model.Month
 		return model.MonthlySummary{}, err
 	}
 
-	if cached, ok := s.cache.get(month); ok {
-		return cached, nil
-	}
-
 	income, expense, err := s.repo.MonthlyTotals(ctx, month)
 	if err != nil {
 		return model.MonthlySummary{}, err
 	}
 
-	summary := model.MonthlySummary{
+	return model.MonthlySummary{
 		Month:   month,
 		Income:  income,
 		Expense: expense,
 		Balance: income - expense,
-	}
-	s.cache.set(month, summary)
-	return summary, nil
+	}, nil
 }
 
 func (s *Service) Update(ctx context.Context, id int64, input model.UpdateTransactionInput) (model.Transaction, error) {
