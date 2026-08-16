@@ -22,8 +22,7 @@ var (
 )
 
 type Service struct {
-	repo          *repository.Repository
-	categoryIndex *categoryIndex
+	repo *repository.Repository
 }
 
 func NewService(repo *repository.Repository) *Service {
@@ -69,7 +68,6 @@ func (s *Service) List(ctx context.Context, filter model.ListFilter) (model.List
 	if err != nil {
 		return model.ListResult{}, err
 	}
-	s.indexTransactions(items)
 
 	return model.ListResult{
 		Items:    items,
