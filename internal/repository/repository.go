@@ -80,7 +80,8 @@ func (r *Repository) Create(ctx context.Context, txn model.Transaction) (model.T
 	txn.CreatedAt = now
 	txn.UpdatedAt = now
 
-	result, err := r.db.ExecContext(ctx,
+	result, err := r.db.ExecContext(
+		ctx,
 		`INSERT INTO transactions (type, amount, category, description, date, created_at, updated_at)
 		 VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		txn.Type, txn.Amount, txn.Category, txn.Description, txn.Date, txn.CreatedAt, txn.UpdatedAt,
@@ -144,7 +145,8 @@ func (r *Repository) List(ctx context.Context, filter model.ListFilter) ([]model
 
 func (r *Repository) GetByID(ctx context.Context, id int64) (model.Transaction, error) {
 	var txn model.Transaction
-	err := r.db.QueryRowContext(ctx,
+	err := r.db.QueryRowContext(
+		ctx,
 		`SELECT id, type, amount, category, description, date, created_at, updated_at
 		 FROM transactions WHERE id = ?`,
 		id,
@@ -160,7 +162,8 @@ func (r *Repository) GetByID(ctx context.Context, id int64) (model.Transaction, 
 
 func (r *Repository) Update(ctx context.Context, txn model.Transaction) (model.Transaction, error) {
 	txn.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
-	result, err := r.db.ExecContext(ctx,
+	result, err := r.db.ExecContext(
+		ctx,
 		`UPDATE transactions
 		 SET type = ?, amount = ?, category = ?, description = ?, date = ?, updated_at = ?
 		 WHERE id = ?`,
@@ -198,7 +201,8 @@ func (r *Repository) Delete(ctx context.Context, id int64) error {
 }
 
 func (r *Repository) MonthlyTotals(ctx context.Context, month string) (income int64, expense int64, err error) {
-	err = r.db.QueryRowContext(ctx,
+	err = r.db.QueryRowContext(
+		ctx,
 		`SELECT
 			COALESCE(SUM(CASE WHEN type = 'income' THEN amount END), 0),
 			COALESCE(SUM(CASE WHEN type = 'expense' THEN amount END), 0)
