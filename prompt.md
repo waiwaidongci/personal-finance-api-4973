@@ -1,0 +1,3 @@
+# 项目：个人收支记录API
+
+从0做一个Go个人收支记录API，使用Gin提供HTTP接口，数据保存在SQLite。支持新增收入或支出、查看收支列表、按月份汇总收入支出和结余、修改记录、删除记录，金额用最小货币单位整数存储避免浮点误差。代码按Go企业项目结构组织：cmd/server/main.go负责启动服务，internal/config读取端口和数据库配置，internal/model定义收支数据模型，internal/repository封装数据库读写，internal/service实现月度汇总等业务规则，internal/handler处理请求参数和响应，internal/router统一注册路由，internal/middleware放日志和恢复中间件，migrations目录放建表SQL。接口统一返回code、message、data格式，参数校验失败时返回明确错误。
