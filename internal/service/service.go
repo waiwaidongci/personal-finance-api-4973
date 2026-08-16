@@ -54,7 +54,15 @@ func (s *Service) List(ctx context.Context, filter model.ListFilter) (model.List
 			return model.ListResult{}, err
 		}
 	}
-	filter = model.NormalizePagination(filter)
+	if filter.Page < 1 {
+		filter.Page = 1
+	}
+	if filter.PageSize < 1 {
+		filter.PageSize = 20
+	}
+	if filter.PageSize > 100 {
+		filter.PageSize = 100
+	}
 
 	items, total, err := s.repo.List(ctx, filter)
 	if err != nil {

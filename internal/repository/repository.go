@@ -128,7 +128,7 @@ func (r *Repository) List(ctx context.Context, filter model.ListFilter) ([]model
 	}
 	defer rows.Close()
 
-	items := make([]model.Transaction, 0, int(total))
+	items := make([]model.Transaction, 0)
 	for rows.Next() {
 		var txn model.Transaction
 		if err := rows.Scan(&txn.ID, &txn.Type, &txn.Amount, &txn.Category, &txn.Description, &txn.Date, &txn.CreatedAt, &txn.UpdatedAt); err != nil {
