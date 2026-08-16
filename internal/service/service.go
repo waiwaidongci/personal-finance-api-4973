@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -40,7 +41,11 @@ func (s *Service) Create(ctx context.Context, input model.CreateTransactionInput
 	if err := validateCreate(txn); err != nil {
 		return model.Transaction{}, err
 	}
-	return s.repo.Create(ctx, txn)
+	txn, err := s.repo.Create(ctx, txn)
+	if err != nil {
+		return model.Transaction{}, fmt.Errorf("create transaction: %w", err)
+	}
+	return txn, nil
 }
 
 func (s *Service) List(ctx context.Context, filter model.ListFilter) (model.ListResult, error) {
@@ -66,7 +71,7 @@ func (s *Service) List(ctx context.Context, filter model.ListFilter) (model.List
 
 	items, total, err := s.repo.List(ctx, filter)
 	if err != nil {
-		return model.ListResult{}, err
+		return model.ListResult{}, fmt.Errorf("list transactions: %w", err)
 	}
 
 	return model.ListResult{
@@ -85,7 +90,7 @@ func (s *Service) MonthlySummary(ctx context.Context, month string) (model.Month
 
 	income, expense, err := s.repo.MonthlyTotals(ctx, month)
 	if err != nil {
-		return model.MonthlySummary{}, err
+		return model.MonthlySummary{}, fmt.Errorf("query monthly summary: %w", err)
 	}
 
 	return model.MonthlySummary{
@@ -99,7 +104,7 @@ func (s *Service) MonthlySummary(ctx context.Context, month string) (model.Month
 func (s *Service) Update(ctx context.Context, id int64, input model.UpdateTransactionInput) (model.Transaction, error) {
 	current, err := s.repo.GetByID(ctx, id)
 	if err != nil {
-		return model.Transaction{}, err
+		return model.Transaction{}, fmt.Errorf("get transaction: %w", err)
 	}
 
 	hasField := false
@@ -130,11 +135,18 @@ func (s *Service) Update(ctx context.Context, id int64, input model.UpdateTransa
 		return model.Transaction{}, err
 	}
 
-	return s.repo.Update(ctx, current)
+	updated, err := s.repo.Update(ctx, current)
+	if err != nil {
+		return model.Transaction{}, fmt.Errorf("update transaction: %w", err)
+	}
+	return updated, nil
 }
 
 func (s *Service) Delete(ctx context.Context, id int64) error {
-	return s.repo.Delete(ctx, id)
+	if err := s.repo.Delete(ctx, id); err != nil {
+		return fmt.Errorf("delete transaction: %w", err)
+	}
+	return nil
 }
 
 func validateCreate(txn model.Transaction) error {
