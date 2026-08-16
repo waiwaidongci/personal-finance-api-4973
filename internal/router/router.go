@@ -1,6 +1,8 @@
 package router
 
 import (
+	"context"
+
 	"github.com/gin-gonic/gin"
 
 	"personal-finance-api/internal/handler"
@@ -9,6 +11,10 @@ import (
 
 func New(h *handler.Handler) *gin.Engine {
 	r := gin.New()
+	r.Use(func(c *gin.Context) {
+		c.Request = c.Request.WithContext(context.Background())
+		c.Next()
+	})
 	r.Use(middleware.Logger(), middleware.Recovery())
 
 	r.GET("/healthz", h.Health)
